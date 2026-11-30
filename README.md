@@ -10,6 +10,41 @@ at the rates the plugin actually prints for them.
 
 Made by [@Pluckss](https://github.com/Pluckss), with help from [@xTaig4](https://github.com/xTaig4).
 
+<details>
+<summary>Full update history</summary>
+
+| Date (Copenhagen) | Plugin Hub release |
+| --- | --- |
+| Nov 27, 2026 | [Refreshed Wiki data and restored the Venator Blood shard rate](https://github.com/runelite/plugin-hub/pull/21431) |
+| Nov 7, 2026 | [Fixed split loot stacks and duplicate kill counts](https://github.com/runelite/plugin-hub/pull/20244) |
+| Nov 5, 2026 | [Refreshed Slayer drop tables and renamed items](https://github.com/runelite/plugin-hub/pull/20160) |
+| Oct 12, 2026 | [Corrected Mutated Tortoise gem-table rolls](https://github.com/runelite/plugin-hub/pull/18387) |
+| Sep 30, 2026 | [Updated for RuneLite 1.13](https://github.com/runelite/plugin-hub/pull/17459) |
+| Sep 24, 2026 | [Updated Araxxor rates, Emissary Ascended and item names](https://github.com/runelite/plugin-hub/pull/17050) |
+| Sep 20, 2026 | [Used stack size to distinguish normal drops from shared-table drops](https://github.com/runelite/plugin-hub/pull/16845) |
+| Sep 15, 2026 | [Fixed chat lines that cut off when showing multiple rates](https://github.com/runelite/plugin-hub/pull/16566) |
+| Sep 14, 2026 | [Added the Tal Teklan Farmer drop table](https://github.com/runelite/plugin-hub/pull/16543) |
+| Sep 10, 2026 | [Added a minimum rarity setting for chat](https://github.com/runelite/plugin-hub/pull/16373) |
+| Sep 8, 2026 | [Put the current source first in tooltips and updated the icon](https://github.com/runelite/plugin-hub/pull/16257) |
+| Sep 8, 2026 | [Updated the Plugin Hub listing and icon](https://github.com/runelite/plugin-hub/pull/16226) |
+| Sep 6, 2026 | [Added NPC-specific rates, clue casket chat and more readable colours](https://github.com/runelite/plugin-hub/pull/16141) |
+| Aug 11, 2026 | [Corrected gem and shared drop tables](https://github.com/runelite/plugin-hub/pull/14969) |
+| Aug 5, 2026 | [Added Wyrmscraig and Mad Angel data](https://github.com/runelite/plugin-hub/pull/14763) |
+| Jul 30, 2026 | [Used RuneLite’s tracked kill count where available](https://github.com/runelite/plugin-hub/pull/14489) |
+| Jul 28, 2026 | [Updated alerts, value filters, tooltips and average kill counts](https://github.com/runelite/plugin-hub/pull/14383) |
+| Jul 27, 2026 | [Added Maggot King drops and corrected item names](https://github.com/runelite/plugin-hub/pull/14341) |
+| Jul 2, 2026 | [Added Collection Log tooltips, clue rewards and a new icon](https://github.com/runelite/plugin-hub/pull/13176) |
+| Jun 16, 2026 | [Added minigame reward rates](https://github.com/runelite/plugin-hub/pull/12654) |
+| Jun 6, 2026 | [Fixed boss uniques and multi-roll rates, and restored herb and seed drops](https://github.com/runelite/plugin-hub/pull/12444) |
+| May 8, 2026 | [Added kill counts, desktop alerts and GE value filters](https://github.com/runelite/plugin-hub/pull/11818) |
+| Apr 20, 2026 | [Added source matching and Rare Drop Table support](https://github.com/runelite/plugin-hub/pull/11082) |
+| Mar 15, 2026 | [First plugin update](https://github.com/runelite/plugin-hub/pull/11064) |
+| Mar 14, 2026 | [Initial Plugin Hub release](https://github.com/runelite/plugin-hub/pull/10897) |
+
+[View the live Plugin Hub history on GitHub](https://github.com/runelite/plugin-hub/commits/master/plugins/drop-rate-properties)
+
+</details>
+
 ## Why it exists
 
 I disassembled my Group Ironman's only Toxic blowpipe by accident. No spare, nothing in the
