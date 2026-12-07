@@ -86,8 +86,8 @@ if [[ -n "$number" ]]; then
     echo "Draft #$number already proposes this exact candidate."
     exit 0
   fi
-  gh pr edit "$number" --repo "$upstream" --body-file audit.md
+  gh api --method PATCH "repos/$upstream/pulls/$number" -F body=@audit.md --jq .html_url
 else
-  gh pr create --repo "$upstream" --base master --head "Pluckss:$branch" --draft \
-    --title "Drop Rate: refresh wiki drop data" --body-file audit.md
+  gh api --method POST "repos/$upstream/pulls" -f base=master -f head="Pluckss:$branch" -F draft=true \
+    -f title="Refresh Drop Rate wiki data" -F body=@audit.md --jq .html_url
 fi
