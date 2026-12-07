@@ -1,0 +1,118 @@
+name: Prepare Plugin Hub update
+
+on:
+  workflow_dispatch:
+    inputs:
+      candidate:
+        description: Full approved 40-character commit on plugin master
+        required: true
+        type: string
+      submit_draft:
+        description: Create or update a draft after reviewing the preview
+        type: boolean
+        default: false
+      confirmation:
+        description: Preview confirmation after checking the data, Hub rules and project checklist
+        type: string
+        required: false
+      reviewed_other_changes:
+        description: I also reviewed changes outside generated data and maintenance tools
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: drop-rate-plugin-hub
+  cancel-in-progress: false
+
+env:
+  CANDIDATE: ${{ inputs.candidate }}
+  OTHER_CHANGES: ${{ inputs.reviewed_other_changes }}
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.audit.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: plugin
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Confirm the exact public master commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$GITHUB_REPOSITORY" = Pluckss/DropRatePluginFinal
+          test "$GITHUB_REF" = refs/heads/master
+          test "$GITHUB_SHA" = "$CANDIDATE"
+          test "$(gh api repos/Pluckss/DropRatePluginFinal --jq .visibility)" = public
+          test "$(git -C plugin ls-remote origin refs/heads/master | cut -f1)" = "$CANDIDATE"
+      - uses: actions/checkout@v4
+        with:
+          repository: runelite/plugin-hub
+          ref: master
+          path: hub
+          sparse-checkout: |
+            plugins/drop-rate-properties
+            README.md
+            LICENSE
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Audit the full released-to-candidate change
+        id: audit
+        run: |
+          flags=()
+          if [[ "$OTHER_CHANGES" == true ]]; then flags+=(--reviewed-other-changes); fi
+          python3 plugin/tools/hub_submission.py --plugin plugin --hub hub --candidate "$CANDIDATE" \
+            --report audit.md --prepare "${flags[@]}"
+          if [[ -f audit.md ]]; then cat audit.md >> "$GITHUB_STEP_SUMMARY"; fi
+          git -C hub diff -- plugins/drop-rate-properties
+      - uses: actions/setup-java@v4
+        if: steps.audit.outputs.changed == 'true'
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build and verify the exact candidate
+        if: steps.audit.outputs.changed == 'true'
+        working-directory: plugin
+        run: bash gradlew --no-daemon clean build
+
+  draft:
+    needs: verify
+    if: inputs.submit_draft && needs.verify.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: plugin
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: runelite/plugin-hub
+          ref: master
+          path: hub
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Bind the reviewed checklist to the current rules and manifest
+        id: audit
+        env:
+          CONFIRMATION: ${{ inputs.confirmation }}
+        run: |
+          test -n "$CONFIRMATION"
+          flags=()
+          if [[ "$OTHER_CHANGES" == true ]]; then flags+=(--reviewed-other-changes); fi
+          python3 plugin/tools/hub_submission.py --plugin plugin --hub hub --candidate "$CANDIDATE" \
+            --confirmation "$CONFIRMATION" --prepare --report audit.md "${flags[@]}"
+          if [[ -f audit.md ]]; then cat audit.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: Submit for RuneLite review as a draft
+        if: steps.audit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.HUB_PR_TOKEN }}
+        run: |
+          test -n "$GH_TOKEN" || { echo 'Set HUB_PR_TOKEN in the plugin repository.'; exit 1; }
+          bash plugin/tools/submit_hub_draft.sh
