@@ -45,6 +45,18 @@ Also, when reading the bot's `RuneLite Plugin Hub Checks` result:
   - **In chat** whenever you receive loot from an NPC / activity
   - **As a tooltip** when you hover an item in the Collection Log (shows every source + rate, grouped)
 
+## Weekly data updates
+
+Review the crawler's data pull request in this repository. The normal Gradle
+build runs the loot stack, NPC version and rarity checks. After merging the data,
+run **Prepare Plugin Hub update** from `master` with its exact commit SHA.
+
+Use the preview to review the full comparison with the published commit and
+complete Rule 1. A second dispatch with the preview's confirmation can create or
+update a draft in RuneLite's Plugin Hub when `HUB_PR_TOKEN` is configured. This
+secret must allow writing to the `Pluckss/Drop-Rate` fork and submitting a pull
+request to the public upstream. RuneLite owns the review and release.
+
 ## How to run locally
 
 ### First time — copy Jagex credentials

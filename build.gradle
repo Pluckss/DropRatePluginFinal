@@ -97,11 +97,16 @@ sourceSets {
 	}
 }
 
-tasks.register('verifyLootStacks', JavaExec) {
-	classpath = sourceSets.verification.runtimeClasspath
-	mainClass = 'LootStackCheck'
-}
-
-tasks.named('check') {
-	dependsOn 'verifyLootStacks'
+[
+	verifyLootStacks: 'LootStackCheck',
+	verifyNpcVersions: 'VersionLookupCheck',
+	verifyRarityFilter: 'RarityFilterCheck',
+].each { taskName, checkClass ->
+	tasks.register(taskName, JavaExec) {
+		classpath = sourceSets.verification.runtimeClasspath
+		mainClass = checkClass
+	}
+	tasks.named('check') {
+		dependsOn taskName
+	}
 }
