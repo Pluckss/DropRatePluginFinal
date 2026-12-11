@@ -74,7 +74,11 @@ if [[ "$old_pin" != "$CANDIDATE" ]]; then
 fi
 
 {
-  printf '\nThe submitting maintainer confirmed the project checklist for this exact candidate.\n'
+  if [[ -n "${DATA_PR_NUMBER:-}" ]]; then
+    printf '\nThis update passed the project checklist after the merged data PR.\n'
+  else
+    printf '\nThe submitting maintainer confirmed the project checklist for this exact candidate.\n'
+  fi
   printf 'The build, loot-stack, NPC version and rarity checks passed. [Workflow run](%s/%s/actions/runs/%s)\n' \
     "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
   printf '\nPlease keep this PR in draft for a RuneLite maintainer to review.\n'

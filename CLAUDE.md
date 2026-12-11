@@ -48,14 +48,16 @@ Also, when reading the bot's `RuneLite Plugin Hub Checks` result:
 ## Weekly data updates
 
 Review the crawler's data pull request in this repository. The normal Gradle
-build runs the loot stack, NPC version and rarity checks. After merging the data,
-run **Prepare Plugin Hub update** from `master` with its exact commit SHA.
+build runs the loot stack, NPC version and rarity checks. Merging a data-only
+pull request from the crawler branch runs **Prepare Plugin Hub update** and
+checks the exact merge commit. The job creates or updates a Hub draft when
+`HUB_PR_TOKEN` is saved in the `plugin-hub` environment.
 
-Use the preview to review the full comparison with the published commit and
-complete Rule 1. A second dispatch with the preview's confirmation can create or
-update a draft in RuneLite's Plugin Hub when `HUB_PR_TOKEN` is configured. This
-secret must allow writing to the `Pluckss/Drop-Rate` fork and submitting a pull
-request to the public upstream. RuneLite owns the review and release.
+For changes outside the audited data workflow, or updates to the Hub rules,
+run the manual preview from `master` with the exact commit SHA and complete
+Rule 1. A second dispatch with its confirmation can submit a draft. The
+token needs write access to the `Pluckss/Drop-Rate` fork and permission to open
+a pull request upstream. RuneLite owns the review and release.
 
 ## How to run locally
 
