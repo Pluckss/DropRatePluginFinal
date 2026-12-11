@@ -12,6 +12,11 @@ import subprocess
 
 MANIFEST = Path("plugins/drop-rate-properties")
 PLUGIN_URL = "https://github.com/Pluckss/DropRatePluginFinal.git"
+PLUGIN_REPO = "Pluckss/DropRatePluginFinal"
+# First release candidate audited before enabling automatic drafts (Hub PR #22237).
+AUDITED_COMMIT = "4304448604bef984b1af250b39e3ed5e2036aa6c"
+AUDITED_HUB_RULES = "221325853ef921143dff99f51b82f1f071e72124"
+MAINTENANCE_PREFIXES = ("tools/", ".github/workflows/")
 DATA = {
     f"src/main/resources/{name}.json"
     for name in (
@@ -28,6 +33,39 @@ def git(repo, *args):
 def require(condition, message):
     if not condition:
         raise SystemExit(message)
+
+
+def is_ancestor(plugin, older, newer):
+    return subprocess.run(["git", "-C", str(plugin), "merge-base", "--is-ancestor", older, newer],
+                          stderr=subprocess.DEVNULL).returncode == 0
+
+
+def changed_files(plugin, older, newer):
+    return git(plugin, "diff", "--name-only", "--no-renames", older, newer).splitlines()
+
+
+def check_merged_data_pr(number, candidate):
+    endpoint = f"repos/{PLUGIN_REPO}/pulls/{number}"
+    pr = json.loads(subprocess.check_output(["gh", "api", endpoint]))
+    require(pr["merged"] and pr["merge_commit_sha"] == candidate
+            and pr["base"]["ref"] == "master"
+            and pr["head"]["repo"]["full_name"] == PLUGIN_REPO
+            and pr["head"]["ref"] == "automation/wiki-drop-data",
+            "The candidate must be the merged commit of the crawler's data PR.")
+    require(0 < pr["changed_files"] <= len(DATA), "Unexpected number of files in the data PR.")
+    files = json.loads(subprocess.check_output(["gh", "api", f"{endpoint}/files"]))
+    require(len(files) == pr["changed_files"]
+            and all(file["status"] == "modified" and file["filename"] in DATA for file in files),
+            "The crawler PR must change only the existing generated drop data.")
+
+
+def check_automatic_release(plugin, published, candidate, rules):
+    require(rules == AUDITED_HUB_RULES, "Plugin Hub instructions changed. Run the manual preview and review.")
+    baseline = AUDITED_COMMIT if is_ancestor(plugin, published, AUDITED_COMMIT) else published
+    require(is_ancestor(plugin, baseline, candidate), "The candidate must include the last audited release.")
+    extra = [file for file in changed_files(plugin, baseline, candidate)
+             if file not in DATA and file != "CLAUDE.md" and not file.startswith(MAINTENANCE_PREFIXES)]
+    require(not extra, "These changes require the manual Hub review: " + ", ".join(extra))
 
 
 def license_text(path):
@@ -63,6 +101,8 @@ def audit(args):
     plugin, hub, candidate = args.plugin, args.hub, args.candidate
     require(re.fullmatch(r"[a-f0-9]{40}", candidate), "Expected a full lowercase commit SHA.")
     require(git(plugin, "rev-parse", "HEAD") == candidate, "Checkout does not match the candidate.")
+    if args.approved_data_pr:
+        check_merged_data_pr(args.approved_data_pr, candidate)
     for repo in [plugin, hub]:
         require(subprocess.run(["git", "-C", str(repo), "diff", "--quiet", "HEAD"]).returncode == 0,
                 f"Tracked files differ from HEAD in {repo}.")
@@ -79,21 +119,22 @@ def audit(args):
     if subprocess.run(["git", "-C", str(plugin), "cat-file", "-e", current + "^{commit}"],
                       stderr=subprocess.DEVNULL).returncode:
         git(plugin, "fetch", "--no-tags", PLUGIN_URL, current)
-    require(subprocess.run(["git", "-C", str(plugin), "merge-base", "--is-ancestor",
-                            current, candidate]).returncode == 0,
+    require(is_ancestor(plugin, current, candidate),
             "Stop: merge the published Hub pin into plugin master first to preserve its history.")
 
-    changes = git(plugin, "diff", "--name-only", "--no-renames", current, candidate).splitlines()
+    changes = changed_files(plugin, current, candidate)
     resources = sorted(set(changes) & DATA)
     if not resources:
         print("No generated drop data changed.")
         return False
-    extra = [name for name in changes if name not in DATA
-             and not name.startswith(("tools/", ".github/workflows/"))]
-    require(not extra or args.reviewed_other_changes,
-            "Review changes outside generated data and maintenance tools: " + ", ".join(extra))
-    width, height = check_plugin(plugin, hub)
     rules = git(hub, "rev-parse", "HEAD:README.md")
+    if args.approved_data_pr:
+        check_automatic_release(plugin, current, candidate, rules)
+    else:
+        extra = [file for file in changes if file not in DATA and not file.startswith(MAINTENANCE_PREFIXES)]
+        require(not extra or args.reviewed_other_changes,
+                "Review changes outside generated data and maintenance tools: " + ", ".join(extra))
+    width, height = check_plugin(plugin, hub)
     licence = git(hub, "rev-parse", "HEAD:LICENSE")
     rules_url = f"https://github.com/runelite/plugin-hub/blob/{git(hub, 'rev-parse', 'HEAD')}/README.md"
     review_id = hashlib.sha256(f"{candidate}:{current}:{rules}:{licence}".encode()).hexdigest()
@@ -104,10 +145,20 @@ def audit(args):
         *(f"- `{path}`" for path in changes), "",
         f"Checked the complete BSD licence, plugin properties, main class, {width}×{height} icon,",
         "template names, README presence and all eight JSON resources.",
-        "The submitting maintainer must review README accuracy, dependency verification,",
-        "Jagex compliance, the data changes and the current Plugin Hub instructions.",
-        "", f"Review confirmation: `{review_id}`", "",
     ]
+    if args.approved_data_pr:
+        report.extend([
+            f"Approved data update: https://github.com/{PLUGIN_REPO}/pull/{args.approved_data_pr}",
+            "The README, runtime source and dependency declarations match the reviewed release baseline.",
+            "The current Plugin Hub instructions match the audited instructions.",
+        ])
+    else:
+        report.extend([
+            "The submitting maintainer must review README accuracy, dependency verification,",
+            "Jagex compliance, the data changes and the current Plugin Hub instructions.",
+            "", f"Review confirmation: `{review_id}`",
+        ])
+    report.append("")
     args.report.write_text("\n".join(report), encoding="utf-8")
     print("\n".join(report))
     if args.confirmation:
@@ -126,6 +177,7 @@ if __name__ == "__main__":
     parser.add_argument("--report", type=Path, required=True)
     parser.add_argument("--prepare", action="store_true", help="Write just the local Hub manifest.")
     parser.add_argument("--confirmation")
+    parser.add_argument("--approved-data-pr", type=int, help="Verify a merged data-only crawler pull request.")
     parser.add_argument("--reviewed-other-changes", action="store_true")
     result = audit(parser.parse_args())
     if "GITHUB_OUTPUT" in os.environ:
