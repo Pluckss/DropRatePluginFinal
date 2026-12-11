@@ -557,11 +557,11 @@ def validate(tables):
 # ---------------------------------------------------------------- output
 
 def dump_json(obj, path):
-    """Match the shipped files: 2-space indent, sorted keys, CRLF, no final newline.
+    """Match the shipped files: 2-space indent, sorted keys, LF, no final newline.
     Already-ordered structures (OrderedDict) keep their order."""
     text = json.dumps(obj, indent=2, ensure_ascii=False, sort_keys=not isinstance(obj, OrderedDict))
     with open(path, "w", encoding="utf-8", newline="") as fh:
-        fh.write(text.replace("\n", "\r\n"))
+        fh.write(text)
 
 
 def load_json(path):
