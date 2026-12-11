@@ -44,7 +44,7 @@ def changed_files(plugin, older, newer):
     return git(plugin, "diff", "--name-only", "--no-renames", older, newer).splitlines()
 
 
-def check_merged_data_pr(number, candidate):
+def check_merged_data_pr(plugin, number, candidate):
     endpoint = f"repos/{PLUGIN_REPO}/pulls/{number}"
     pr = json.loads(subprocess.check_output(["gh", "api", endpoint]))
     require(pr["merged"] and pr["merge_commit_sha"] == candidate
@@ -57,6 +57,8 @@ def check_merged_data_pr(number, candidate):
     require(len(files) == pr["changed_files"]
             and all(file["status"] == "modified" and file["filename"] in DATA for file in files),
             "The crawler PR must change only the existing generated drop data.")
+    merged_files = set(changed_files(plugin, candidate + "^1", candidate))
+    require(merged_files and merged_files <= DATA, "The merge must contain a real data-only change.")
 
 
 def check_automatic_release(plugin, published, candidate, rules):
@@ -102,7 +104,7 @@ def audit(args):
     require(re.fullmatch(r"[a-f0-9]{40}", candidate), "Expected a full lowercase commit SHA.")
     require(git(plugin, "rev-parse", "HEAD") == candidate, "Checkout does not match the candidate.")
     if args.approved_data_pr:
-        check_merged_data_pr(args.approved_data_pr, candidate)
+        check_merged_data_pr(plugin, args.approved_data_pr, candidate)
     for repo in [plugin, hub]:
         require(subprocess.run(["git", "-C", str(repo), "diff", "--quiet", "HEAD"]).returncode == 0,
                 f"Tracked files differ from HEAD in {repo}.")

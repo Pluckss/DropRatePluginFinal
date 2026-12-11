@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Invoked on a fresh runner only after the manual confirmation and candidate tests.
+# Submit only after the candidate passes the release checks.
 set -euo pipefail
 
 upstream=runelite/plugin-hub
@@ -9,6 +9,11 @@ fork_url="https://github.com/$fork.git"
 base=$(git -C hub rev-parse HEAD)
 branch="drop-rate-data-$CANDIDATE"
 number=
+existing_draft=
+open_as_draft=true
+if [[ -n "${DATA_PR_NUMBER:-}" ]]; then
+  open_as_draft=false
+fi
 
 test "$(gh api "repos/$fork" --jq .parent.full_name)" = "$upstream"
 # Respect any existing submission from this fork, including hand-created branches.
@@ -17,12 +22,13 @@ gh api --paginate --method GET "repos/$upstream/pulls" -f state=open -f base=mas
 while IFS=$'\t' read -r pr head draft; do
   paths=$(gh api --paginate "repos/$upstream/pulls/$pr/files" --jq '.[].filename')
   if ! grep -Fxq "$manifest" <<< "$paths"; then continue; fi
-  if [[ -n "$number" || "$draft" != true || "$paths" != "$manifest" || ! "$head" =~ ^drop-rate-data-[0-9a-f]{40}$ ]]; then
+  if [[ -n "$number" || "$paths" != "$manifest" || ! "$head" =~ ^drop-rate-data-[0-9a-f]{40}$ ]]; then
     echo "Existing submission #$pr requires maintainer attention."
     exit 1
   fi
   branch=$head
   number=$pr
+  existing_draft=$draft
 done < open-prs.tsv
 if [[ -z "$number" ]]; then
   prior=$(gh api --method GET "repos/$upstream/pulls" -f state=closed -f base=master \
@@ -60,8 +66,17 @@ if [[ -n "$old" ]]; then
 fi
 
 if [[ -n "$number" ]]; then
-  test "$(gh api "repos/$upstream/pulls/$number" --jq '[.state,.draft,.head.sha]|@tsv')" = "$(printf 'open\ttrue\t%s' "$old")"
+  test "$(gh api "repos/$upstream/pulls/$number" --jq '[.state,.draft,.head.sha]|@tsv')" = "$(printf 'open\t%s\t%s' "$existing_draft" "$old")"
+  if [[ "$existing_draft" == false ]]; then
+    if [[ "$old_pin" == "$CANDIDATE" ]]; then
+      echo "Pull request #$number is already in review for this candidate."
+      exit 0
+    fi
+    echo "Pull request #$number is already in RuneLite's review queue."
+    exit 1
+  fi
 fi
+submission_head=$old
 if [[ "$old_pin" != "$CANDIDATE" ]]; then
   author=$(gh api user --jq '.login')
   noreply=$(gh api user --jq '(.id|tostring) + "+" + .login + "@users.noreply.github.com"')
@@ -71,6 +86,7 @@ if [[ "$old_pin" != "$CANDIDATE" ]]; then
   gh auth setup-git --hostname github.com
   # The expected old SHA also protects a newly created branch against a concurrent writer.
   git -C hub push --force-with-lease="refs/heads/$branch:$old" "$fork_url" "$commit:refs/heads/$branch"
+  submission_head=$commit
 fi
 
 {
@@ -81,17 +97,23 @@ fi
   fi
   printf 'The build, loot-stack, NPC version and rarity checks passed. [Workflow run](%s/%s/actions/runs/%s)\n' \
     "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
-  printf '\nPlease keep this PR in draft for a RuneLite maintainer to review.\n'
+  printf '\nSubmitted for RuneLite review.\n'
 } >> audit.md
 if [[ -n "$number" ]]; then
-  test "$(gh api "repos/$upstream/pulls/$number" --jq '[.state,.draft]|@tsv')" = "$(printf 'open\ttrue')"
+  test "$(gh api "repos/$upstream/pulls/$number" --jq '[.state,.draft,.head.sha]|@tsv')" = "$(printf 'open\ttrue\t%s' "$submission_head")"
   old_body=$(gh api "repos/$upstream/pulls/$number" --jq .body)
-  if [[ "$old_pin" == "$CANDIDATE" && "$old_body" == *"...$CANDIDATE"* ]]; then
-    echo "Draft #$number already proposes this exact candidate."
-    exit 0
+  if [[ "$old_pin" != "$CANDIDATE" || "$old_body" != *"...$CANDIDATE"* ]]; then
+    gh api --method PATCH "repos/$upstream/pulls/$number" -F body=@audit.md --jq .html_url
   fi
-  gh api --method PATCH "repos/$upstream/pulls/$number" -F body=@audit.md --jq .html_url
+  if [[ "$open_as_draft" == false ]]; then
+    gh pr ready "$number" --repo "$upstream"
+    test "$(gh api "repos/$upstream/pulls/$number" --jq .draft)" = false
+  fi
 else
-  gh api --method POST "repos/$upstream/pulls" -f base=master -f head="Pluckss:$branch" -F draft=true \
-    -f title="Refresh Drop Rate wiki data" -F body=@audit.md --jq .html_url
+  result=$(gh api --method POST "repos/$upstream/pulls" -f base=master -f head="Pluckss:$branch" \
+    -F "draft=$open_as_draft" -f title="Refresh Drop Rate wiki data" -F body=@audit.md \
+    --jq '[.html_url,.draft]|@tsv')
+  IFS=$'\t' read -r url actual_draft <<< "$result"
+  test "$actual_draft" = "$open_as_draft"
+  echo "$url"
 fi
