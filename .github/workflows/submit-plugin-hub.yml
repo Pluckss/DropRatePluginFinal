@@ -98,7 +98,7 @@ jobs:
         working-directory: plugin
         run: bash gradlew --no-daemon clean build
 
-  draft:
+  submit:
     needs: verify
     if: needs.verify.outputs.changed == 'true' && (github.event_name == 'pull_request' || inputs.submit_draft)
     environment: plugin-hub
@@ -133,7 +133,7 @@ jobs:
           python3 plugin/tools/hub_submission.py --plugin plugin --hub hub --candidate "$CANDIDATE" \
             --prepare --report audit.md "${flags[@]}"
           if [[ -f audit.md ]]; then cat audit.md >> "$GITHUB_STEP_SUMMARY"; fi
-      - name: Submit for RuneLite review as a draft
+      - name: Submit to RuneLite
         if: steps.audit.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ secrets.HUB_PR_TOKEN }}

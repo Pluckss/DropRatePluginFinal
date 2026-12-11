@@ -50,8 +50,9 @@ Also, when reading the bot's `RuneLite Plugin Hub Checks` result:
 Review the crawler's data pull request in this repository. The normal Gradle
 build runs the loot stack, NPC version and rarity checks. Merging a data-only
 pull request from the crawler branch runs **Prepare Plugin Hub update** and
-checks the exact merge commit. The job creates or updates a Hub draft when
-`HUB_PR_TOKEN` is saved in the `plugin-hub` environment.
+checks the exact merge commit. The job submits it to the Hub ready for review
+when `HUB_PR_TOKEN` is saved in the `plugin-hub` environment. A Hub pull
+request already in review stays on its submitted commit.
 
 For changes outside the audited data workflow, or updates to the Hub rules,
 run the manual preview from `master` with the exact commit SHA and complete
