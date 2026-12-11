@@ -1726,6 +1726,73 @@
       }
     }
   ],
+  "Duke Sucellus": [
+    {
+      "version": "Normal",
+      "ids": [],
+      "drops": {
+        "Chromium ingot": "3/720",
+        "Eye of the Duke": "1/720",
+        "Magus vestige": "1/720",
+        "Virtus mask": "1/2160",
+        "Virtus robe bottom": "1/2160",
+        "Virtus robe top": "1/2160"
+      }
+    },
+    {
+      "version": "Awakened",
+      "ids": [],
+      "drops": {
+        "Chromium ingot": "9/720",
+        "Eye of the Duke": "3/720",
+        "Magus vestige": "3/720",
+        "Virtus mask": "3/2160",
+        "Virtus robe bottom": "3/2160",
+        "Virtus robe top": "3/2160"
+      }
+    },
+    {
+      "version": "",
+      "ids": [
+        12193,
+        12194,
+        12195
+      ],
+      "drops": {
+        "Adamant chainbody": "1/100",
+        "Adamantite ore": "8/100",
+        "Air rune": "1/100",
+        "Baron": "1/2500",
+        "Brimstone key": "1/50",
+        "Bronze bar": "1/100",
+        "Bronze chainbody": "1/100",
+        "Chaos rune": "9/100",
+        "Clue scroll (easy)": "1/160",
+        "Clue scroll (elite)": "1/160",
+        "Clue scroll (hard)": "1/160",
+        "Clue scroll (medium)": "1/160",
+        "Coal": "8/100",
+        "Dragon arrowtips": "2/100",
+        "Dragon javelin tips": "8/100",
+        "Dragon platelegs": "1/100",
+        "Emerald": "1/100",
+        "Ice quartz": "1/206.6",
+        "Iron ore": "1/100",
+        "Mist rune": "8/100",
+        "Mithril chainbody": "1/100",
+        "Mithril ore": "1/100",
+        "Pure essence": "1/100",
+        "Raw sea turtle": "1/100",
+        "Ruby": "1/100",
+        "Rune javelin tips": "8/100",
+        "Runite ore": "2/100",
+        "Sapphire": "1/100",
+        "Soul rune": "2/100",
+        "Uncut diamond": "5/100",
+        "Uncut ruby": "5/100"
+      }
+    }
+  ],
   "Dust devil": [
     {
       "version": "Regular",
@@ -1834,15 +1901,7 @@
   "Farmer": [
     {
       "version": "Free-to-play",
-      "ids": [
-        3114,
-        3243,
-        3244,
-        11918,
-        11919,
-        11920,
-        11921
-      ],
+      "ids": [],
       "drops": {
         "Bronze arrow": "3/128",
         "Bronze med helm": "2/128",
@@ -1860,7 +1919,7 @@
       }
     },
     {
-      "version": "Members",
+      "version": "Members-only",
       "ids": [],
       "drops": {
         "Chaos rune": "1/128",
@@ -5391,6 +5450,141 @@
       }
     }
   ],
+  "The Leviathan": [
+    {
+      "version": "Normal",
+      "ids": [],
+      "drops": {
+        "Chromium ingot": "3/768",
+        "Leviathan's lure": "1/768",
+        "Venator vestige": "1/768",
+        "Virtus mask": "1/2304",
+        "Virtus robe bottom": "1/2304",
+        "Virtus robe top": "1/2304"
+      }
+    },
+    {
+      "version": "Awakened",
+      "ids": [],
+      "drops": {
+        "Chromium ingot": "9/768",
+        "Leviathan's lure": "3/768",
+        "Venator vestige": "3/768",
+        "Virtus mask": "3/2304",
+        "Virtus robe bottom": "3/2304",
+        "Virtus robe top": "3/2304"
+      }
+    },
+    {
+      "version": "",
+      "ids": [
+        12215,
+        12219
+      ],
+      "drops": {
+        "Adamant arrow": "1/100",
+        "Adamantite ore": "1/100",
+        "Aether catalyst": "1/100",
+        "Anglerfish": "8/100",
+        "Awakener's orb": "1/53.6",
+        "Body rune": "1/100",
+        "Brimstone key": "1/50",
+        "Bronze arrow": "1/100",
+        "Clue scroll (easy)": "1/160",
+        "Clue scroll (elite)": "1/160",
+        "Clue scroll (hard)": "1/160",
+        "Clue scroll (medium)": "1/160",
+        "Coal": "8/100",
+        "Dragon bolts (unf)": "2/100",
+        "Dragon javelin tips": "8/100",
+        "Earth rune": "1/100",
+        "Emerald": "1/100",
+        "Gold ore": "8/100",
+        "Iron ore": "1/100",
+        "Lil'viathan": "1/2500",
+        "Mithril arrow": "1/100",
+        "Onyx bolt tips": "1/100",
+        "Raw manta ray": "1/100",
+        "Ruby": "1/100",
+        "Rune arrow": "8/100",
+        "Runite ore": "2/100",
+        "Sapphire": "1/100",
+        "Silver ore": "1/100",
+        "Smoke quartz": "1/206",
+        "Smoke rune": "8/100",
+        "Soul rune": "2/100",
+        "Uncut diamond": "5/100",
+        "Uncut ruby": "5/100"
+      }
+    }
+  ],
+  "The Whisperer": [
+    {
+      "version": "Normal",
+      "ids": [],
+      "drops": {
+        "Bellator vestige": "1/512",
+        "Chromium ingot": "3/512",
+        "Siren's staff": "1/512",
+        "Virtus mask": "1/1536",
+        "Virtus robe bottom": "1/1536",
+        "Virtus robe top": "1/1536"
+      }
+    },
+    {
+      "version": "Awakened",
+      "ids": [],
+      "drops": {
+        "Bellator vestige": "3/512",
+        "Chromium ingot": "9/512",
+        "Siren's staff": "3/512",
+        "Virtus mask": "3/1536",
+        "Virtus robe bottom": "3/1536",
+        "Virtus robe top": "3/1536"
+      }
+    },
+    {
+      "version": "",
+      "ids": [
+        12206,
+        12207
+      ],
+      "drops": {
+        "Adamant longsword": "1/100",
+        "Adamantite ore": "8/100",
+        "Battlestaff": "2/100",
+        "Brimstone key": "1/50",
+        "Bronze longsword": "1/100",
+        "Chaos rune": "1/100",
+        "Clue scroll (easy)": "1/160",
+        "Clue scroll (elite)": "1/160",
+        "Clue scroll (hard)": "1/160",
+        "Clue scroll (medium)": "1/160",
+        "Coal": "8/100",
+        "Death rune": "8/100",
+        "Dragon javelin tips": "8/100",
+        "Dragon plateskirt": "1/100",
+        "Emerald": "1/100",
+        "Gold ore": "1/100",
+        "Iron ore": "1/100",
+        "Mithril longsword": "1/100",
+        "Mithril ore": "1/100",
+        "Pure essence": "1/100",
+        "Raw monkfish": "1/100",
+        "Ruby": "1/100",
+        "Runite bolts (unf)": "8/100",
+        "Runite ore": "2/100",
+        "Sapphire": "1/100",
+        "Shadow quartz": "1/209.3",
+        "Soul rune": "2/100",
+        "Steam rune": "8/100",
+        "Uncut diamond": "5/100",
+        "Uncut ruby": "5/100",
+        "Water rune": "1/100",
+        "Wisp": "1/2000"
+      }
+    }
+  ],
   "Tortoise": [
     {
       "version": "No riders",
@@ -5595,6 +5789,75 @@
         "Uncut emerald": "8/512",
         "Uncut ruby": "6/512",
         "Uncut sapphire": "16/512"
+      }
+    }
+  ],
+  "Vardorvis": [
+    {
+      "version": "Normal",
+      "ids": [],
+      "drops": {
+        "Chromium ingot": "3/1088",
+        "Executioner's axe head": "1/1088",
+        "Ultor vestige": "1/1088",
+        "Virtus mask": "1/3264",
+        "Virtus robe bottom": "1/3264",
+        "Virtus robe top": "1/3264"
+      }
+    },
+    {
+      "version": "Awakened",
+      "ids": [],
+      "drops": {
+        "Chromium ingot": "9/1088",
+        "Executioner's axe head": "3/1088",
+        "Ultor vestige": "3/1088",
+        "Virtus mask": "3/3264",
+        "Virtus robe bottom": "3/3264",
+        "Virtus robe top": "3/3264"
+      }
+    },
+    {
+      "version": "",
+      "ids": [
+        12224,
+        12228,
+        12425
+      ],
+      "drops": {
+        "Adamant javelin": "1/100",
+        "Adamantite ore": "8/100",
+        "Awakener's orb": "1/80.6",
+        "Blood quartz": "1/204",
+        "Blood rune": "8/100",
+        "Brimstone key": "1/50",
+        "Bronze javelin": "1/100",
+        "Butch": "1/3000",
+        "Clue scroll (easy)": "1/160",
+        "Clue scroll (elite)": "1/160",
+        "Clue scroll (hard)": "1/160",
+        "Clue scroll (medium)": "1/160",
+        "Coal": "8/100",
+        "Dragon dart tip": "2/100",
+        "Dragon javelin tips": "8/100",
+        "Emerald": "1/100",
+        "Fire rune": "1/100",
+        "Iron ore": "1/100",
+        "Lava rune": "8/100",
+        "Mind rune": "1/100",
+        "Mithril javelin": "1/100",
+        "Mithril ore": "1/100",
+        "Onyx bolts (e)": "1/100",
+        "Pure essence": "1/100",
+        "Raw shark": "1/100",
+        "Ruby": "1/100",
+        "Rune javelin tips": "8/100",
+        "Runite ore": "2/100",
+        "Sapphire": "1/100",
+        "Silver ore": "1/100",
+        "Soul rune": "2/100",
+        "Uncut diamond": "5/100",
+        "Uncut ruby": "5/100"
       }
     }
   ],
@@ -5914,6 +6177,7 @@
         50,
         51,
         52,
+        53,
         54,
         55,
         56,
