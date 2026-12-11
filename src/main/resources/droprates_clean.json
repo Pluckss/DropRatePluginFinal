@@ -5537,7 +5537,10 @@
     "Bronze bar": "1/100",
     "Bronze chainbody": "1/100",
     "Chaos rune": "9/100",
-    "Chromium ingot": "3/720",
+    "Chromium ingot": [
+      "3/720",
+      "9/720"
+    ],
     "Clue scroll (easy)": "1/160",
     "Clue scroll (elite)": "1/160",
     "Clue scroll (hard)": "1/160",
@@ -5547,10 +5550,16 @@
     "Dragon javelin tips": "8/100",
     "Dragon platelegs": "1/100",
     "Emerald": "1/100",
-    "Eye of the Duke": "1/720",
+    "Eye of the Duke": [
+      "1/720",
+      "3/720"
+    ],
     "Ice quartz": "1/206.6",
     "Iron ore": "1/100",
-    "Magus vestige": "1/720",
+    "Magus vestige": [
+      "1/720",
+      "3/720"
+    ],
     "Mist rune": "8/100",
     "Mithril chainbody": "1/100",
     "Mithril ore": "1/100",
@@ -5563,9 +5572,18 @@
     "Soul rune": "2/100",
     "Uncut diamond": "5/100",
     "Uncut ruby": "5/100",
-    "Virtus mask": "1/2160",
-    "Virtus robe bottom": "1/2160",
-    "Virtus robe top": "1/2160"
+    "Virtus mask": [
+      "1/2160",
+      "3/2160"
+    ],
+    "Virtus robe bottom": [
+      "1/2160",
+      "3/2160"
+    ],
+    "Virtus robe top": [
+      "1/2160",
+      "3/2160"
+    ]
   },
   "Dungeon rat": {
     "Clue scroll (beginner)": "1/128"
@@ -17809,7 +17827,10 @@
     "Body rune": "1/100",
     "Brimstone key": "1/50",
     "Bronze arrow": "1/100",
-    "Chromium ingot": "3/768",
+    "Chromium ingot": [
+      "3/768",
+      "9/768"
+    ],
     "Clue scroll (easy)": "1/160",
     "Clue scroll (elite)": "1/160",
     "Clue scroll (hard)": "1/160",
@@ -17821,7 +17842,10 @@
     "Emerald": "1/100",
     "Gold ore": "8/100",
     "Iron ore": "1/100",
-    "Leviathan's lure": "1/768",
+    "Leviathan's lure": [
+      "1/768",
+      "3/768"
+    ],
     "Lil'viathan": "1/2500",
     "Mithril arrow": "1/100",
     "Onyx bolt tips": "1/100",
@@ -17836,10 +17860,22 @@
     "Soul rune": "2/100",
     "Uncut diamond": "5/100",
     "Uncut ruby": "5/100",
-    "Venator vestige": "1/768",
-    "Virtus mask": "1/2304",
-    "Virtus robe bottom": "1/2304",
-    "Virtus robe top": "1/2304"
+    "Venator vestige": [
+      "1/768",
+      "3/768"
+    ],
+    "Virtus mask": [
+      "1/2304",
+      "3/2304"
+    ],
+    "Virtus robe bottom": [
+      "1/2304",
+      "3/2304"
+    ],
+    "Virtus robe top": [
+      "1/2304",
+      "3/2304"
+    ]
   },
   "The Mimic": {
     "3rd Age amulet": [
@@ -18000,11 +18036,17 @@
     "Adamant longsword": "1/100",
     "Adamantite ore": "8/100",
     "Battlestaff": "2/100",
-    "Bellator vestige": "1/512",
+    "Bellator vestige": [
+      "1/512",
+      "3/512"
+    ],
     "Brimstone key": "1/50",
     "Bronze longsword": "1/100",
     "Chaos rune": "1/100",
-    "Chromium ingot": "3/512",
+    "Chromium ingot": [
+      "3/512",
+      "9/512"
+    ],
     "Clue scroll (easy)": "1/160",
     "Clue scroll (elite)": "1/160",
     "Clue scroll (hard)": "1/160",
@@ -18025,14 +18067,26 @@
     "Runite ore": "2/100",
     "Sapphire": "1/100",
     "Shadow quartz": "1/209.3",
-    "Siren's staff": "1/512",
+    "Siren's staff": [
+      "1/512",
+      "3/512"
+    ],
     "Soul rune": "2/100",
     "Steam rune": "8/100",
     "Uncut diamond": "5/100",
     "Uncut ruby": "5/100",
-    "Virtus mask": "1/1536",
-    "Virtus robe bottom": "1/1536",
-    "Virtus robe top": "1/1536",
+    "Virtus mask": [
+      "1/1536",
+      "3/1536"
+    ],
+    "Virtus robe bottom": [
+      "1/1536",
+      "3/1536"
+    ],
+    "Virtus robe top": [
+      "1/1536",
+      "3/1536"
+    ],
     "Water rune": "1/100",
     "Wisp": "1/2000"
   },
@@ -19187,7 +19241,10 @@
     "Brimstone key": "1/50",
     "Bronze javelin": "1/100",
     "Butch": "1/3000",
-    "Chromium ingot": "3/1088",
+    "Chromium ingot": [
+      "3/1088",
+      "9/1088"
+    ],
     "Clue scroll (easy)": "1/160",
     "Clue scroll (elite)": "1/160",
     "Clue scroll (hard)": "1/160",
@@ -19196,7 +19253,10 @@
     "Dragon dart tip": "2/100",
     "Dragon javelin tips": "8/100",
     "Emerald": "1/100",
-    "Executioner's axe head": "1/1088",
+    "Executioner's axe head": [
+      "1/1088",
+      "3/1088"
+    ],
     "Fire rune": "1/100",
     "Iron ore": "1/100",
     "Lava rune": "8/100",
@@ -19212,12 +19272,24 @@
     "Sapphire": "1/100",
     "Silver ore": "1/100",
     "Soul rune": "2/100",
-    "Ultor vestige": "1/1088",
+    "Ultor vestige": [
+      "1/1088",
+      "3/1088"
+    ],
     "Uncut diamond": "5/100",
     "Uncut ruby": "5/100",
-    "Virtus mask": "1/3264",
-    "Virtus robe bottom": "1/3264",
-    "Virtus robe top": "1/3264"
+    "Virtus mask": [
+      "1/3264",
+      "3/3264"
+    ],
+    "Virtus robe bottom": [
+      "1/3264",
+      "3/3264"
+    ],
+    "Virtus robe top": [
+      "1/3264",
+      "3/3264"
+    ]
   },
   "Veiled kraken": {
     "Blood rune": "5/272",
