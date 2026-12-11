@@ -84,7 +84,8 @@ jobs:
           else
             flags=()
             if [[ -n "$EVENT_PR" ]]; then flags+=(--number "$EVENT_PR"); fi
-            python3 plugin/tools/hub_queue.py --plugin plugin --candidate "$CANDIDATE" "${flags[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+            python3 plugin/tools/hub_queue.py --plugin plugin --candidate "$CANDIDATE" "${flags[@]}" > queue-summary.md
+            cat queue-summary.md >> "$GITHUB_STEP_SUMMARY"
           fi
       - uses: actions/checkout@v4
         if: steps.queue.outputs.status == 'ready'
