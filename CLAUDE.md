@@ -53,6 +53,9 @@ pull request from the crawler branch runs **Prepare Plugin Hub update** and
 checks the exact merge commit. The job submits it to the Hub ready for review
 when `HUB_PR_TOKEN` is saved in the `plugin-hub` environment. A Hub pull
 request already in review stays on its submitted commit.
+The daily retry checks the newest approved data merge. It skips data already
+published or in review, and submits eligible updates when the review queue
+clears. Failed checks or submissions open one assigned issue in this repository.
 
 For changes outside the audited data workflow, or updates to the Hub rules,
 run the manual preview from `master` with the exact commit SHA and complete

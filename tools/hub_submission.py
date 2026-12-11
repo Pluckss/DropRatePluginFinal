@@ -47,7 +47,8 @@ def changed_files(plugin, older, newer):
 def check_merged_data_pr(plugin, number, candidate):
     endpoint = f"repos/{PLUGIN_REPO}/pulls/{number}"
     pr = json.loads(subprocess.check_output(["gh", "api", endpoint]))
-    require(pr["merged"] and pr["merge_commit_sha"] == candidate
+    approved = pr["merge_commit_sha"]
+    require(pr["merged"] and is_ancestor(plugin, approved, candidate)
             and pr["base"]["ref"] == "master"
             and pr["head"]["repo"]["full_name"] == PLUGIN_REPO
             and pr["head"]["ref"] == "automation/wiki-drop-data",
@@ -57,8 +58,12 @@ def check_merged_data_pr(plugin, number, candidate):
     require(len(files) == pr["changed_files"]
             and all(file["status"] == "modified" and file["filename"] in DATA for file in files),
             "The crawler PR must change only the existing generated drop data.")
-    merged_files = set(changed_files(plugin, candidate + "^1", candidate))
+    merged_files = set(changed_files(plugin, approved + "^1", approved))
     require(merged_files and merged_files <= DATA, "The merge must contain a real data-only change.")
+    intervening = [file for file in changed_files(plugin, approved, candidate)
+                   if file != "CLAUDE.md" and not file.startswith(MAINTENANCE_PREFIXES)]
+    require(not intervening, "Master includes additional changes that need the manual Hub review: "
+            + ", ".join(intervening))
 
 
 def check_automatic_release(plugin, published, candidate, rules):
