@@ -73,6 +73,10 @@ if [[ -n "$number" ]]; then
       exit 0
     fi
     echo "Pull request #$number is already in RuneLite's review queue."
+    if [[ -n "${DATA_PR_NUMBER:-}" && -n "${GITHUB_OUTPUT:-}" ]]; then
+      echo 'waiting=true' >> "$GITHUB_OUTPUT"
+      exit 0
+    fi
     exit 1
   fi
 fi

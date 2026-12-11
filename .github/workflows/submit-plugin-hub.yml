@@ -6,12 +6,18 @@ on:
     branches: [master]
     paths:
       - 'src/main/resources/**'
+  schedule:
+    - cron: '17 8 * * *'
   workflow_dispatch:
     inputs:
       candidate:
         description: Full approved 40-character commit on plugin master
-        required: true
+        required: false
         type: string
+      check_queue:
+        description: Preview the automatic retry without submitting to RuneLite
+        type: boolean
+        default: false
       submit_draft:
         description: Create or update a draft after reviewing the preview
         type: boolean
@@ -34,8 +40,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  CANDIDATE: ${{ github.event.pull_request.merge_commit_sha || inputs.candidate }}
-  DATA_PR_NUMBER: ${{ github.event.pull_request.number }}
+  CANDIDATE: ${{ github.event.pull_request.merge_commit_sha || inputs.candidate || github.sha }}
   OTHER_CHANGES: ${{ inputs.reviewed_other_changes }}
 
 jobs:
@@ -43,13 +48,15 @@ jobs:
     if: >-
       github.repository == 'Pluckss/DropRatePluginFinal' &&
       github.ref == 'refs/heads/master' &&
-      (github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' ||
        (github.event.pull_request.merged == true &&
         github.event.pull_request.head.ref == 'automation/wiki-drop-data' &&
         github.event.pull_request.head.repo.full_name == github.repository))
     runs-on: ubuntu-latest
     outputs:
       changed: ${{ steps.audit.outputs.changed }}
+      queue_status: ${{ steps.queue.outputs.status }}
+      requested_pr: ${{ steps.queue.outputs.number }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -65,7 +72,22 @@ jobs:
           test "$GITHUB_SHA" = "$CANDIDATE"
           test "$(gh api repos/Pluckss/DropRatePluginFinal --jq .visibility)" = public
           test "$(git -C plugin ls-remote origin refs/heads/master | cut -f1)" = "$CANDIDATE"
+      - name: Check the release queue
+        id: queue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_PR: ${{ github.event.pull_request.number }}
+          CHECK_QUEUE: ${{ inputs.check_queue }}
+        run: |
+          if [[ -z "$EVENT_PR" && "$GITHUB_EVENT_NAME" == workflow_dispatch && "$CHECK_QUEUE" != true ]]; then
+            echo 'status=ready' >> "$GITHUB_OUTPUT"
+          else
+            flags=()
+            if [[ -n "$EVENT_PR" ]]; then flags+=(--number "$EVENT_PR"); fi
+            python3 plugin/tools/hub_queue.py --plugin plugin --candidate "$CANDIDATE" "${flags[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: actions/checkout@v4
+        if: steps.queue.outputs.status == 'ready'
         with:
           repository: runelite/plugin-hub
           ref: master
@@ -78,8 +100,10 @@ jobs:
           persist-credentials: false
       - name: Audit the full released-to-candidate change
         id: audit
+        if: steps.queue.outputs.status == 'ready'
         env:
           GH_TOKEN: ${{ github.token }}
+          DATA_PR_NUMBER: ${{ steps.queue.outputs.number }}
         run: |
           flags=()
           if [[ -n "$DATA_PR_NUMBER" ]]; then flags+=(--approved-data-pr "$DATA_PR_NUMBER"); fi
@@ -100,9 +124,15 @@ jobs:
 
   submit:
     needs: verify
-    if: needs.verify.outputs.changed == 'true' && (github.event_name == 'pull_request' || inputs.submit_draft)
+    if: >-
+      needs.verify.outputs.changed == 'true' &&
+      (github.event_name != 'workflow_dispatch' || (inputs.submit_draft && !inputs.check_queue))
     environment: plugin-hub
     runs-on: ubuntu-latest
+    env:
+      DATA_PR_NUMBER: ${{ needs.verify.outputs.requested_pr }}
+    outputs:
+      waiting: ${{ steps.publish.outputs.waiting }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -134,9 +164,42 @@ jobs:
             --prepare --report audit.md "${flags[@]}"
           if [[ -f audit.md ]]; then cat audit.md >> "$GITHUB_STEP_SUMMARY"; fi
       - name: Submit to RuneLite
+        id: publish
         if: steps.audit.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ secrets.HUB_PR_TOKEN }}
         run: |
           test -n "$GH_TOKEN" || { echo 'Set HUB_PR_TOKEN in the plugin-hub environment.'; exit 1; }
           bash plugin/tools/submit_hub_draft.sh
+
+  alert:
+    needs: [verify, submit]
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/master' && needs.verify.result != 'skipped' &&
+      (github.event_name != 'workflow_dispatch' || (inputs.submit_draft && !inputs.check_queue))
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERIFY: ${{ needs.verify.result }}
+      SUBMIT: ${{ needs.submit.result }}
+      QUEUE: ${{ needs.verify.outputs.queue_status }}
+      WAITING: ${{ needs.submit.outputs.waiting }}
+      MARKER: '<!-- drop-rate-hub-attention -->'
+      TITLE: Drop Rate Plugin Hub submission needs attention
+    steps:
+      - name: Report actionable submission failures
+        run: |
+          number=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and .title == env.TITLE and ((.body // "") | contains(env.MARKER))) | .number')
+          if [[ "$VERIFY" == failure || "$SUBMIT" == failure ]]; then
+            if [[ -z "$number" ]]; then
+              printf '%s\n\nThe Plugin Hub release check or submission failed. Open the run to see the failing step.\n\n[GitHub Actions run](%s/%s/actions/runs/%s)\n' \
+                "$MARKER" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > attention.md
+              gh api --method POST "repos/$GITHUB_REPOSITORY/issues" \
+                -f title="$TITLE" -F body=@attention.md -f 'assignees[]=Pluckss' --jq .html_url
+            fi
+          elif [[ -n "$number" && ( "$QUEUE" == covered || ( "$SUBMIT" == success && "$WAITING" != true ) ) ]]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/$number" -f state=closed --jq .html_url
+          fi
